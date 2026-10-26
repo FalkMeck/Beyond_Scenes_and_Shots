@@ -1,2 +1,107 @@
-# Beyond_Scenes_and_Shots
-Code repository accompanying the paper "Beyond Scenes and Shots - Examining which Parametric Stimulus Properties Modulate the Cortical Processing during Movie Viewing" (Mecklenbrauck, Muñoz, &amp; Schubotz, in preparation)
+# Beyond Scenes and Shots
+
+This repository provides code used in data preparation and analysis in the paper *Beyond Scenes and Shots - Examining which Parametric Stimulus Properties Modulate the Cortical Processing during Movie* Viewing (Mecklenbrauck, Muñoz, \& Schubotz, in preparation).
+
+Requirements:
+
+* MATLAB, R(Studio)
+* Python
+* SPM12, FSL
+* [Tools for NifTI and ANALYZE Image](https://de.mathworks.com/matlabcentral/fileexchange/8797-tools-for-nifti-and-analyze-image) by Jimmy Shen
+* [MarsBaR Toolbox](https://marsbar-toolbox.github.io/download.html) for SPM12
+
+### Stimulus Creation and Experiment
+
+More information on the creation of the stimulus material based on the the movie *Forrest Gump* (Zemeckis, 1994) can be found in the [Github repository](https://github.com/FalkMeck/Time_Points_or_Plot_Points) of the companion paper [Mecklenbrauck \& Schubotz (2026)](https://doi.org/10.1016/j.neuroimage.2026.121809).
+
+## Contents
+
+### 01\_Preprocessing
+
+**preprocessing\_Movie\_HINTS.m**
+
+1. PREPARTION:
+
+   * make\_folders(): creates folder structure
+   * dicom2nifti\_epis() and dicom2nifti\_anat(): converts DICOM to NIfTI files
+   * rename\_niftis(): relabels nifty files, because SPM filenames are too long, can cause issues
+   * Manual reorientation: checking data and rigidly reorienting  anatomical and functional files to MNI template
+2. FIELD MAP CORRECTION
+
+   * ap\_pa\_4d(): creates 4D epi with 6 images (last 3 epis from scan and last 3/5 reverse phase encoding direction images)
+   * epis\_4d(): makes all blocks separate 4D epi files to be handled by FSL
+   * Switching to FSL:
+   * epis\_3d(): makes topupped epis to 3D files again to be handled by SPM
+3. PREPROCESSING
+
+   * slicetiming(): We used the first slice as reference, since due to multislice acquisition no other slice stood out, so we left it at default.
+   * realignment(): For multiple blocks/runs SPM first aligns each run’s first volume to the first volume of the first run, then all images are aligned to the first image of their respective block, then a mean image is created and all images are aligned to that mean image. The mean image necessary for coregistration.
+   * coregistration(): Aligning anatomy to mean image of functional data.
+   * segmentation(): Segmenting the coregistered anatomy into grey matter, white matter, CSF, bone and skin. Grey matter, white matter and CSF are normalized as well to MNI space using estimated deformation field as they will be used for data extaction necessary for then uisance regression.
+   * normalisation\_epis(): Normalizing all the function files to MNI space and resampling them to 2.5 x 2.5 x 2.5 mm³ voxels.
+   * normalisation\_anat(): Normalizing bias field corrected anatomy (not that necessary)
+   * smoothing(): Smoothing with recommended the 6 x 6 x 6 mm³ Gaussian smoothing kernel.
+
+
+
+**topup\_MH.sh**
+
+We then switch to FSL for topup field map correction. The code was run on a Linux machine. It estimates the field map correction from AP-PA-phase encoding direction file und then applies correction to all blocks separately.
+
+### 02\_Feature\_extraction
+
+**Luminance\_an\_MotionEnergy.m**
+
+* [Luminance](https://de.mathworks.com/matlabcentral/answers/858825-how-to-get-luminance-of-an-image): average greyscale value
+* Motion Energy \[(Ramseyer, 2020)](https://doi.org/10.1037/cou0000407):  Pixelwise differnces between adjacent frames
+
+**ExtractLayers\_VGG19.py**
+
+Calulating the cosine difference between the VGG-19 Image Classification \[(Simonyan \& Zisserman, 2015)](http://arxiv.org/abs/1409.1556) representaions of adjacent frames. Based on \[Setti et al. (2025)](https://www.nature.com/articles/s41597-025-06077-3) we considered the following layers:
+
+* RelU3\_1 = Low-level visual variability (mirroring V1 representaions)
+* ReLU after FC6 = High-level visual variabiltiy (providing object information)
+
+Necessary packages and version are listed in **vgg\_env.txt**.
+
+**FaceDetection.m** (requires MATLAB >= 2025a)
+Applies the [faceDetector](https://de.mathworks.com/help/vision/ref/facedetector.html). Detects faces using pretrained RetinaFace face detector.
+Add-On Required: This feature requires the Computer Vision Toolbox Model for RetinaFace Face Detection add-on.
+
+**trial\_info\_all.csv**
+
+This file contains all included stimulus features of interest. Some (e.g., arousal mean) were already determined in the scope of the [previous analysis](https://github.com/FalkMeck/Time_Points_or_Plot_Points).
+
+### 03_Analysis
+#### 01_Whole_Brain_Modelling
+
+**runWise_Modelling_Movie_HINTS.m**
+
+Run the whole-brian modelling for the unmodulated as well as the modulated models including the stimulus features of interest: *Luminance*, *Motion Energy*, *Low-level VGG-19*, *High-level VGG-19*, *Character Changes*, *Arousal Mean*, *Face Ratio*, *Word Count*
+
+* get_onset_corrected(): extract onsets and durations from the experimental files, calcualting the run-wise *z*-scaled parametric modulator vecotrs
+* model_specification(): specifiy run-wise block-design model
+* model_estimation(): estiamte run wise block-design model
+* calculatecontrasts(): calcaulte subject-wise Shot > 0, Scene > 0, Shot > Scene and Scene > Shot constrast as well as PM > 0 for moudlated models
+* second_level_ScSh(): calculate Secondlevel Scene > Shot contrasts for both modulated and unmodualted models
+* if modulated, second_level_Param(): calcaulte the second level PM effect for each modulator
+
+**runWise_ROI_Maps_and_Extraction.m**
+
+This Scribt creates the ROI masks, calculates the *F*-values from model comparision and then voxel-wise extracts the parametric effects, mopdel improvment *F*-values and Scene > Shot contrast reduction for all modulated models for every subject in each ROI.
+
+* make_cluster_ROIs(): in prepration we extracted all unmodulated clusters as MarsBaR ROI-files using the MarsBaR GUI, this code then makes the files to NIFTI-masks
+* split_clusters_watershed(): Larger masks that cover multiple areas are split using a watershed algorthim applied on the inverse *t*-maps
+* extract_RSS_maps(): voxel-wise residual sums of sqaures are calculated 
+* extract_R2_F_maps(): based on RSS we calcualted teh voxel-wise R²- and *F*-maps that compares each modulated with the unmodluated model
+* extract_voxels_ModelComp(): voxel-wise extraction of the RSS, R² and *F* from all ROIs
+* extract_voxels_SceneShot(): voxel-wise extraction of the Scene > Shot differnces between teh modulated and unmodualted models, positive values indicate a reduction in Scene > Shot effect after the  addition of a parametric modulator
+* extract_voxels_PMeffect(): voxel-wise extraction of effect of each parametric modulator in the ROIs
+* make_analysis_files(): saving one summary file for all varaibles across all subjects per ROI
+
+
+#### 02_Modulation_Analysis
+
+**runWise_Modulation_final.R**
+
+This Scripts loads all extracted varaibles per ROI and calcualtes sparate multi-level models for each variable (&beta;, *F*, &Delta;) and each ROI. We used bootstrapping (*N* = 5000) to evaluate the significance. The script also includes the code for plotting the results.
