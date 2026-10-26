@@ -7,7 +7,6 @@ Requirements:
 * MATLAB, R(Studio)
 * Python
 * SPM12, FSL
-* [Tools for NifTI and ANALYZE Image](https://de.mathworks.com/matlabcentral/fileexchange/8797-tools-for-nifti-and-analyze-image) by Jimmy Shen
 * [MarsBaR Toolbox](https://marsbar-toolbox.github.io/download.html) for SPM12
 
 ### Stimulus Creation and Experiment
