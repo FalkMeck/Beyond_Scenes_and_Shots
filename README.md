@@ -72,36 +72,56 @@ Add-On Required: This feature requires the Computer Vision Toolbox Model for Ret
 
 This file contains all included stimulus features of interest. Some (e.g., arousal mean) were already determined in the scope of the [previous analysis](https://github.com/FalkMeck/Time_Points_or_Plot_Points).
 
-### 03_Analysis
-#### 01_Whole_Brain_Modelling
+### 03\_Analysis
 
-**runWise_Modelling_Movie_HINTS.m**
+#### 01\_Whole\_Brain\_Modelling
+
+**runWise\_Modelling\_Movie\_HINTS.m**
 
 Run the whole-brian modelling for the unmodulated as well as the modulated models including the stimulus features of interest: *Luminance*, *Motion Energy*, *Low-level VGG-19*, *High-level VGG-19*, *Character Changes*, *Arousal Mean*, *Face Ratio*, *Word Count*
 
-* get_onset_corrected(): extract onsets and durations from the experimental files, calcualting the run-wise *z*-scaled parametric modulator vecotrs
-* model_specification(): specifiy run-wise block-design model
-* model_estimation(): estiamte run wise block-design model
+* get\_onset\_corrected(): extract onsets and durations from the experimental files, calcualting the run-wise *z*-scaled parametric modulator vecotrs
+* model\_specification(): specifiy run-wise block-design model
+* model\_estimation(): estiamte run wise block-design model
 * calculatecontrasts(): calcaulte subject-wise Shot > 0, Scene > 0, Shot > Scene and Scene > Shot constrast as well as PM > 0 for moudlated models
-* second_level_ScSh(): calculate Secondlevel Scene > Shot contrasts for both modulated and unmodualted models
-* if modulated, second_level_Param(): calcaulte the second level PM effect for each modulator
+* second\_level\_ScSh(): calculate Secondlevel Scene > Shot contrasts for both modulated and unmodualted models
+* if modulated, second\_level\_Param(): calcaulte the second level PM effect for each modulator
 
-**runWise_ROI_Maps_and_Extraction.m**
+**runWise\_ROI\_Maps\_and\_Extraction.m**
 
 This Scribt creates the ROI masks, calculates the *F*-values from model comparision and then voxel-wise extracts the parametric effects, mopdel improvment *F*-values and Scene > Shot contrast reduction for all modulated models for every subject in each ROI.
 
-* make_cluster_ROIs(): in prepration we extracted all unmodulated clusters as MarsBaR ROI-files using the MarsBaR GUI, this code then makes the files to NIFTI-masks
-* split_clusters_watershed(): Larger masks that cover multiple areas are split using a watershed algorthim applied on the inverse *t*-maps
-* extract_RSS_maps(): voxel-wise residual sums of sqaures are calculated 
-* extract_R2_F_maps(): based on RSS we calcualted teh voxel-wise R²- and *F*-maps that compares each modulated with the unmodluated model
-* extract_voxels_ModelComp(): voxel-wise extraction of the RSS, R² and *F* from all ROIs
-* extract_voxels_SceneShot(): voxel-wise extraction of the Scene > Shot differnces between teh modulated and unmodualted models, positive values indicate a reduction in Scene > Shot effect after the  addition of a parametric modulator
-* extract_voxels_PMeffect(): voxel-wise extraction of effect of each parametric modulator in the ROIs
-* make_analysis_files(): saving one summary file for all varaibles across all subjects per ROI
+* make\_cluster\_ROIs(): in prepration we extracted all unmodulated clusters as MarsBaR ROI-files using the MarsBaR GUI, this code then makes the files to NIFTI-masks
+* split\_clusters\_watershed(): Larger masks that cover multiple areas are split using a watershed algorthim applied on the inverse *t*-maps
+* extract\_RSS\_maps(): voxel-wise residual sums of sqaures are calculated
+* extract\_R2\_F\_maps(): based on RSS we calcualted teh voxel-wise R²- and *F*-maps that compares each modulated with the unmodluated model
+* extract\_voxels\_ModelComp(): voxel-wise extraction of the RSS, R² and *F* from all ROIs
+* extract\_voxels\_SceneShot(): voxel-wise extraction of the Scene > Shot differnces between teh modulated and unmodualted models, positive values indicate a reduction in Scene > Shot effect after the  addition of a parametric modulator
+* extract\_voxels\_PMeffect(): voxel-wise extraction of effect of each parametric modulator in the ROIs
+* make\_analysis\_files(): saving one summary file for all varaibles across all subjects per ROI
 
 
-#### 02_Modulation_Analysis
 
-**runWise_Modulation_final.R**
+#### 02\_Modulation\_Analysis
 
-This Scripts loads all extracted varaibles per ROI and calcualtes sparate multi-level models for each variable (&beta;, *F*, &Delta;) and each ROI. We used bootstrapping (*N* = 5000) to evaluate the significance. The script also includes the code for plotting the results.
+**runWise\_Modulation\_final.R**
+
+This Scripts loads all extracted varaibles per ROI and calculates separate multi-level models for each variable (β, *F*, Δ) and each ROI. We used bootstrapping (*N* = 5000) to evaluate the significance. The script also includes the code for plotting the results.
+
+**MakeFigure\_3\_Integrated\_ABCPanels.R**
+
+Creates the integrated view of across all ROI for the results of each variable (*Figure 3*; β, *F*, Δ) to visulize the result patterns based on the output: *Boot\_summary\_PMbeta\_all\_EMM.xlsx*, *Boot\_summary\_FValues\_all\_EMM.xlsx*, *Boot\_summary\_Diff\_all\_EMM.xlsx* (from *runWise\_Modulation\_final.R*) and *MFA\_scores\_and\_clusters.xlsx* from (*./03\_Multi\_factor\_Analysis/MFA\_Code.r*). ROI are sorted by the clustering results of the hierarchical clustering following the Multi-factor Analysis (*./03\_Multi\_factor\_Analysis/MFA\_Code.r*).
+
+
+
+#### 03\_Multi\_factor\_Analysis
+
+**MFA\_Code.r**
+
+Conducts both the MFA as well as the hierarchical clustering based on the Dimensions result from the MFA. Requires the outputfiles: Boot\_summary\_PMbeta\_all\_EMM.xlsx*, *Boot\_summary\_FValues\_all\_EMM.xlsx*, *Boot\_summary\_Diff\_all\_EMM.xlsx* (from *runWise\_Modulation\_final.R*). MFA uses the *FactoMineR* package by [Lê et al. (2008)](https://www.jstatsoft.org/article/view/v025i01). Also produces als the supplementary figures and tables from Appendix B.
+
+**MakeFigure\_4\_Integrated\_MFA.R**
+Creates *Figure 4* based on the results of *MFA\_Code.r*. Specifically requires the output file *MovieHINTS_MFA_results.rds*
+
+ 
+
