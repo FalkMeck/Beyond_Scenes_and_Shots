@@ -52,11 +52,11 @@ We then switch to FSL for topup field map correction. The code was run on a Linu
 **Luminance\_an\_MotionEnergy.m**
 
 * [Luminance](https://de.mathworks.com/matlabcentral/answers/858825-how-to-get-luminance-of-an-image): average greyscale value
-* Motion Energy \[(Ramseyer, 2020)](https://doi.org/10.1037/cou0000407):  Pixelwise differnces between adjacent frames
+* Motion Energy [(Ramseyer, 2020)](https://doi.org/10.1037/cou0000407):  Pixelwise differnces between adjacent frames
 
 **ExtractLayers\_VGG19.py**
 
-Calulating the cosine difference between the VGG-19 Image Classification \[(Simonyan \& Zisserman, 2015)](http://arxiv.org/abs/1409.1556) representaions of adjacent frames. Based on \[Setti et al. (2025)](https://www.nature.com/articles/s41597-025-06077-3) we considered the following layers:
+Calulating the cosine difference between the VGG-19 Image Classification [(Simonyan \& Zisserman, 2015)](http://arxiv.org/abs/1409.1556) representaions of adjacent frames. Based on [Setti et al. (2025)](https://www.nature.com/articles/s41597-025-06077-3) we considered the following layers:
 
 * RelU3\_1 = Low-level visual variability (mirroring V1 representaions)
 * ReLU after FC6 = High-level visual variabiltiy (providing object information)
@@ -117,10 +117,8 @@ Creates the integrated view of across all ROI for the results of each variable (
 
 **MFA\_Code.r**
 
-Conducts both the MFA as well as the hierarchical clustering based on the Dimensions result from the MFA. Requires the outputfiles: Boot\_summary\_PMbeta\_all\_EMM.xlsx*, *Boot\_summary\_FValues\_all\_EMM.xlsx*, *Boot\_summary\_Diff\_all\_EMM.xlsx* (from *runWise\_Modulation\_final.R*). MFA uses the *FactoMineR* package by [Lê et al. (2008)](https://www.jstatsoft.org/article/view/v025i01). Also produces als the supplementary figures and tables from Appendix B.
+Conducts both the MFA as well as the hierarchical clustering based on the Dimensions result from the MFA. Requires the outputfiles: Boot\_summary\_PMbeta\_all\_EMM.xlsx\*, *Boot\_summary\_FValues\_all\_EMM.xlsx*, *Boot\_summary\_Diff\_all\_EMM.xlsx* (from *runWise\_Modulation\_final.R*). MFA uses the *FactoMineR* package by [Lê et al. (2008)](https://www.jstatsoft.org/article/view/v025i01). Also produces als the supplementary figures and tables from Appendix B.
 
 **MakeFigure\_4\_Integrated\_MFA.R**
-Creates *Figure 4* based on the results of *MFA\_Code.r*. Specifically requires the output file *MovieHINTS_MFA_results.rds*
-
- 
+Creates *Figure 4* based on the results of *MFA\_Code.r*. Specifically requires the output file *MovieHINTS\_MFA\_results.rds*
 
