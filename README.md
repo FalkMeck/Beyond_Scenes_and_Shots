@@ -122,3 +122,12 @@ Conducts both the MFA as well as the hierarchical clustering based on the Dimens
 **MakeFigure\_4\_Integrated\_MFA.R**
 Creates *Figure 4* based on the results of *MFA\_Code.r*. Specifically requires the output file *MovieHINTS\_MFA\_results.rds*
 
+
+#### Data
+
+**_ROI_Analysis**
+
+Directory contains csv-Files of the extracted β, *F*, and Δ values for all 14 ROIs. Data form the basis for ROI analysis (i.e., runWise\_Modulation\_final.R).
+
+**_MFA_and_Clustering**
+Directory contains the Estimated Marginal Means results for β, *F*, and Δ from runWise\_Modulation\_final.R that form the basis for the Multi-factor Analysis and following hierarchical clustering (i.e., MFA\_Code.r).
